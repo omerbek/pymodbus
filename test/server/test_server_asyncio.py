@@ -44,8 +44,7 @@ class BasicClient(asyncio.BaseProtocol):
     def connection_made(self, transport):
         """Get Connection made."""
         _logger.debug("TEST Client connected")
-        if BasicClient.connected is not None:
-            BasicClient.connected.set_result(True)
+        BasicClient.connected.set_result(True)
 
         self.transport = transport
         _logger.debug("TEST Client write data")
@@ -59,20 +58,11 @@ class BasicClient(asyncio.BaseProtocol):
         if BasicClient.done is not None:  # pragma: no cover
             BasicClient.done.set_result(True)
 
-    def datagram_received(self, data, _addr):
-        """Get Datagram received."""
-        _logger.debug("TEST Client datagram received")
-        BasicClient.received_data = data
-        if BasicClient.done is not None:  # pragma: no cover
-            BasicClient.done.set_result(True)
-        self.transport.close()  # type: ignore[union-attr]
-
     def connection_lost(self, exc):
         """EOF received."""
         txt = f"TEST Client stream lost: {exc}"
         _logger.debug(txt)
-        if BasicClient.eof:
-            BasicClient.eof.set_result(True)
+        BasicClient.eof.set_result(True)
 
     def eof_received(self):
         """Accept other end terminates connection."""

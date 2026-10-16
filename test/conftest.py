@@ -5,12 +5,10 @@ import platform
 import sys
 from collections import deque
 from threading import enumerate as thread_enumerate
-from typing import cast
 
 import pytest
 import pytest_asyncio
 
-from pymodbus.datastore import ModbusDeviceContext, ModbusServerContext
 from pymodbus.server import ServerAsyncStop
 from pymodbus.transport import NULLMODEM_HOST, CommParams, CommType
 from pymodbus.transport.transport import NullModem
@@ -213,57 +211,6 @@ async def _check_system_health():
         await asyncio.sleep(0.3)
     assert all_clean, error_text
     assert not NullModem.is_dirty()
-
-
-@pytest.fixture(name="mock_server_context")
-def define_mock_servercontext() -> ModbusServerContext:
-    """Define context class."""
-
-    class MockServerContext(ModbusServerContext):
-        """Mock context."""
-
-        def __init__(self, valid=False, default=True):
-            """Initialize."""
-            super().__init__(devices=ModbusDeviceContext())
-            self.valid = valid
-            self.default = default
-
-        async def async_getValues(self, device_id, func_code, address, count=0):
-            """Get values."""
-            _ = device_id, func_code, address
-            return [self.default] * count
-
-        async def async_setValues(self, device_id, func_code, address, values):
-            """Set values."""
-
-    return cast(ModbusServerContext, MockServerContext)
-
-
-@pytest.fixture(name="MockLastValuesContext")
-def define_valuesContext():
-    """Define context class."""
-
-    class DummyValuesContext(ModbusServerContext):
-        """Mock context."""
-
-        def __init__(self, valid=False, default=True):
-            """Initialize."""
-            super().__init__(devices=ModbusDeviceContext())
-            self.valid = valid
-            self.default = default
-            self.last_values: list = []
-
-        async def async_getValues(self, device_id, func_code, address, count=0):
-            """Get values."""
-            _ = device_id, func_code, address
-            return [self.default] * count
-
-        async def async_setValues(self, device_id, func_code, address, values):
-            """Set values."""
-            _ = device_id, func_code, address
-            self.last_values = values
-
-    return DummyValuesContext
 
 
 @pytest.fixture(name="mockSocket")
