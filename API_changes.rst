@@ -6,6 +6,7 @@ API changes 3.17.0
 ------------------
 - the sync client converts automatically to async, this is not a API change, but it is a major change.
 - ModbusTcpServer / ModbusTlsServer / ModbusUdpServer, new parameter max_connections=10 (0 = no limit).
+- diag_getclear_modbus_response, added parameter control = GET_STATISTICS or CLEAR_STATISTICS
 
 API changes 3.16.0
 ------------------
